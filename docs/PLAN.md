@@ -13,11 +13,11 @@ Strategy: **deploy live and simple** — beat QShield (contracts undeployed as o
 - [x] Output saved under `docs/evidence/` — see the 31 Dec evidence file for the
       full honest status (sandbox egress blocks RPC hosts; GitHub Actions account
       is billing-locked, run 52930377735 never started).
-- [ ] **Live mainnet `1`/`0` from LockedIn's own run** — pending one-command run
-      on an unrestricted network: `npm ci && npm run verify:precompile`
-      (expected `1`/`0`; independently proved 30 Dec by pq-attest + QShield).
-- Exit criteria: evidence file contains a timestamped unrestricted run with block
-  number showing mainnet valid → `1`, tampered → `0`.
+- [x] **Live mainnet `1`/`0` from LockedIn's own run — PASS** (owner-run 31 Dec
+      2026, unrestricted network; blocks 79,980,707 / 79,980,715;
+      `docs/evidence/precompile-check-2026-12-31-live.md`).
+- Exit criteria **met**: timestamped unrestricted run, mainnet valid → `1`,
+  tampered → `0`, exit 0.
 
 ### M1 — Contracts on testnet (chain 1952) *(1 Jan)*
 - [ ] `PQCreatorRegistry.sol` (key registration + seal verification via precompile).

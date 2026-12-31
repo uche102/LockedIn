@@ -14,12 +14,10 @@ tampered signature, output saved.
 | Local FIPS 204 keygen/sign/verify (valid, tampered sig, tampered msg) | **PASS** | This sandbox, 31 Dec 2026 |
 | Live `eth_call` to mainnet precompile from this sandbox | **UNREACHABLE** — sandbox egress allowlist (GitHub/npm/PyPI only) resets TLS to RPC hosts | This sandbox, 31 Dec 2026 |
 | Live `eth_call` via GitHub Actions runner | **BLOCKED** — "account is locked due to a billing issue"; job never started | PR #1 run 52930377735 |
-| Live `eth_call` on an unrestricted network | **Pending one-command run** (below). Expected `1`/`0` — two independent projects proved exactly this on 30 Dec 2026 with the identical encoding | Your machine / CI |
+| Live `eth_call` on an unrestricted network | **PASS — owner-run 31 Dec 2026:** mainnet `1`/`0` on both RPCs, exit 0 (see live evidence file, linked above) | Owner machine |
 
-We do **not** claim a live `1`/`0` result from LockedIn's own run until one of the
-reproduction paths below has been executed successfully. The encoding, sizes and
-local cryptography below are proven; the on-chain answer is corroborated by
-others' runs (labelled as such), not yet by ours.
+At the time of the sandbox run below, we did not claim a live result. That claim
+is now backed by the owner-run output in `precompile-check-2026-12-31-live.md`.
 
 ## Method
 
