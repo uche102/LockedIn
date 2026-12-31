@@ -129,6 +129,17 @@ Events are the index; contract storage is the proof. The UI links both.
    safety. Timelock logic must be kept dead simple and heavily tested.
 5. **No safety claims.** A seal + lock is a factual record. It is not a prediction
    that a token will perform, or that a creator is honest in any broader sense.
+6. **Token assumptions.** The vault supports standard ERC20s: fee-on-transfer
+   deposits are rejected (strict received == sealed), USDT-style no-return
+   tokens are accepted, but rebasing tokens and tokens whose mint the creator
+   retains are outside what any lock can meaningfully constrain — the verdict
+   only ever states the locked amount of that token in the vault.
+7. **No rescue path (by design).** Registry/vault have no owner withdraw or
+   upgrade. `setVault` is deployer-only and one-time. If the contracts have a
+   bug, funds in the vault follow the timelock code as written — another reason
+   for small first locks and the testnet soak, and for the unaudited warning.
+   Deposits additionally enforce: one deposit per seal, seal not yet matured
+   at deposit time, exact amount/unlock match with the creator's PQ seal.
 
 ## 6. Repository layout (target)
 

@@ -19,11 +19,16 @@ Strategy: **deploy live and simple** — beat QShield (contracts undeployed as o
 - Exit criteria **met**: timestamped unrestricted run, mainnet valid → `1`,
   tampered → `0`, exit 0.
 
-### M1 — Contracts on testnet (chain 1952) *(1 Jan)*
-- [ ] `PQCreatorRegistry.sol` (key registration + seal verification via precompile).
-- [ ] `LaunchLockVault.sol` (per-token timelock, no admin withdraw).
-- [ ] Tests with a mock/etched precompile: valid seal accepted, tampered sig rejected,
-      replay across amounts/tokens/chains rejected, release before unlock reverts.
+### M1 — Contracts on testnet (chain 1952) *(31 Dec 2026 – 1 Jan)*
+- [x] `PQCreatorRegistry.sol` (key registration + seal verification via precompile).
+- [x] `LaunchLockVault.sol` (per-token timelock, no admin withdraw).
+- [x] Tests with a mock/etched precompile — **46/46 pass** (`npm run test:contracts`):
+      valid seal accepted, tampered sig rejected, replay across amounts/tokens/
+      unlocks/chains rejected, deposit mismatches, release-before-unlock reverts,
+      release-after-unlock + re-lock work. Evidence: `docs/evidence/contract-tests-2026-12-31.md`.
+- [x] Deploy script ready (`scripts/deploy.mjs`, testnet default, mainnet gated),
+      dry-run verified. **Owner-run pending:** needs a funded testnet wallet —
+      run `PRIVATE_KEY=... RPC_URL=https://testrpc.xlayer.tech/terigon node scripts/deploy.mjs`.
 - [ ] Deploy to X Layer **testnet**; seal + lock a test ERC20 end-to-end.
 
 ### M2 — Mainnet deployment (chain 196) *(2–3 Jan)*
