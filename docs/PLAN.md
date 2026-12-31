@@ -29,7 +29,12 @@ Strategy: **deploy live and simple** — beat QShield (contracts undeployed as o
 - [x] Deploy script ready (`scripts/deploy.mjs`, testnet default, mainnet gated),
       dry-run verified. **Owner-run pending:** needs a funded testnet wallet —
       run `PRIVATE_KEY=... RPC_URL=https://testrpc.xlayer.tech/terigon node scripts/deploy.mjs`.
-- [ ] Deploy to X Layer **testnet**; seal + lock a test ERC20 end-to-end.
+- [x] **Deployed to X Layer testnet 31 Dec 2026** (owner-run): registry
+      `0x30B1254aD176C8a934e490994aABBD717E3fDcf0`, vault
+      `0x37BE20A35A1e0a24c1d37AbCaf3d2c6B9319b1b0` — see
+      `docs/evidence/deploy-chain1952-2026-12-31.json`.
+- [ ] Seal + lock a test ERC20 end-to-end on testnet — script ready
+      (`scripts/seal-demo.mjs`, dry-run verified); owner-run pending.
 
 ### M2 — Mainnet deployment (chain 196) *(2–3 Jan)*
 - [ ] Fund deployer with OKB; deploy registry + vault to **mainnet**; verify sources
@@ -38,12 +43,14 @@ Strategy: **deploy live and simple** — beat QShield (contracts undeployed as o
       if applicable), Seal & Lock 100% for 30 days, screenshot the unlock date.
 - This is the headline edge over QShield: **live contracts**, not screenshots.
 
-### M3 — Frontend MVP *(3–5 Jan)*
-- [ ] Trader check: paste token → verdict (Sealed + locked / Sealed only /
-      No seal found) + amount + unlock date. No wallet, no scores, no "safe".
-- [ ] Creator wizard: 3 taps — 30/90/180 days → 25/50/100% → **Seal & Lock**,
-      ML-DSA-65 signing invisible in-browser (`@noble/post-quantum` 0.7.1).
-- [ ] Deploy to Vercel; link verdicts to explorer records.
+### M3 — Frontend MVP *(built 31 Dec, ahead of schedule)*
+- [x] Trader check (`web/`): paste token (+ optional creator) → verdict
+      (Sealed + locked / Sealed only / No seal found) + amount + unlock date,
+      read live from testnet contracts. No wallet, no scores, no "safe".
+- [x] Creator wizard: connect wallet → load token → 30/90/180 days →
+      25/50/100% → **Seal & Lock** (approve → invisible ML-DSA-65 sign →
+      seal → deposit). Key kept in-memory per session (+ optional seed reuse).
+- [ ] Deploy to Vercel; mainnet addresses wired at M2.
 - [ ] Buy/merge domain polish only if time remains — function over decoration.
 
 ### M4 — Submission *(5–6 Jan, buffer day)*
