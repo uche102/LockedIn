@@ -74,8 +74,8 @@ Endpoints can be overridden with `XLAYER_RPC_URL`.
 
 - [x] Spec: README + `docs/PRODUCT.md` / `TECH.md` / `PLAN.md`
 - [x] Read-only ML-DSA precompile check — **live PASS on mainnet** (valid → `1`, tampered → `0`; see [live evidence](docs/evidence/precompile-check-2026-12-31-live.md))
-- [ ] Contracts (`PQCreatorRegistry`, `LaunchLockVault`) — testnet, then mainnet
-- [ ] Frontend: trader 5-second check + creator 3-tap Seal & Lock
+- [x] Contracts (`PQCreatorRegistry`, `LaunchLockVault`) — **live on testnet** (registry `0x30B1…Dcf0`, vault `0x37BE…91b0`); mainnet deployment is M2
+- [x] Frontend MVP (`web/`): trader 5-second check + creator 3-tap Seal & Lock on testnet — Vercel deploy + mainnet wiring pending
 
 Competitor context: QShield is building PQ launch trust for Pump.fun on X Layer;
 their contracts were not deployed as of 30 Dec 2026. LockedIn wins by deploying

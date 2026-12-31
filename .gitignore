@@ -1,5 +1,7 @@
-node_modules/
-evidence.json
+
 *.local.json
-.env
 .DS_Store
+.env
+evidence.json
+node_modules/
+web/dist/

@@ -11,7 +11,9 @@
     "verify:precompile": "node scripts/verify-precompile.mjs",
     "verify:precompile:offline": "node scripts/verify-precompile.mjs --offline",
     "test:contracts": "node test/contracts.test.mjs",
-    "deploy:dry-run": "node scripts/deploy.mjs --dry-run"
+    "deploy:dry-run": "node scripts/deploy.mjs --dry-run",
+    "dev:web": "npm --prefix web run dev",
+    "build:web": "npm --prefix web run build"
   },
   "dependencies": {
     "@noble/hashes": "2.4.0",
