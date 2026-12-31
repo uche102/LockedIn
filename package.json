@@ -1,7 +1,7 @@
 {
   "name": "lockedin",
   "version": "0.1.0",
-  "description": "LockedIn — see in 5 seconds if a memecoin creator really locked their tokens. X Layer x Pump.fun Post-Quantum Season hackathon entry.",
+  "description": "LockedIn \u2014 see in 5 seconds if a memecoin creator really locked their tokens. X Layer x Pump.fun Post-Quantum Season hackathon entry.",
   "type": "module",
   "private": true,
   "engines": {
@@ -9,10 +9,23 @@
   },
   "scripts": {
     "verify:precompile": "node scripts/verify-precompile.mjs",
-    "verify:precompile:offline": "node scripts/verify-precompile.mjs --offline"
+    "verify:precompile:offline": "node scripts/verify-precompile.mjs --offline",
+    "test:contracts": "node test/contracts.test.mjs",
+    "deploy:dry-run": "node scripts/deploy.mjs --dry-run"
   },
   "dependencies": {
     "@noble/hashes": "2.4.0",
     "@noble/post-quantum": "0.7.1"
+  },
+  "devDependencies": {
+    "@ethereumjs/block": "^10.2.0",
+    "@ethereumjs/blockchain": "^10.2.0",
+    "@ethereumjs/common": "^10.2.0",
+    "@ethereumjs/statemanager": "^10.2.0",
+    "@ethereumjs/tx": "^10.2.0",
+    "@ethereumjs/util": "^10.2.0",
+    "@ethereumjs/vm": "^10.2.0",
+    "ethers": "^6.18.0",
+    "solc": "^0.8.28"
   }
 }
