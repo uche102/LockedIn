@@ -1,0 +1,49 @@
+name: Verify ML-DSA precompile (live, read-only)
+
+# Generates a throwaway ML-DSA-65 keypair and calls the X Layer mainnet
+# ML-DSA-65 precompile via eth_call (valid -> 1, tampered -> 0).
+# No transaction, no funds, no secrets. Evidence JSON is uploaded as an artifact.
+# Triggers: manual dispatch (once on default branch) and same-repo PRs,
+# so the live check runs before the spec is merged.
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    paths-ignore:
+      - 'docs/evidence/**'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-precompile:
+    # PR trigger is for same-repo branches only (no fork runs / no abuse surface).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Live read-only precompile check (X Layer mainnet)
+        continue-on-error: true
+        run: |
+          set +e
+          node scripts/verify-precompile.mjs --out evidence.json 2>&1 | tee precompile-check.log
+          echo "SCRIPT_EXIT=${PIPESTATUS[0]}" | tee -a precompile-check.log
+          cat evidence.json
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: precompile-evidence-${{ github.run_number }}
+          path: |
+            evidence.json
+            precompile-check.log
+          if-no-files-found: warn
+          retention-days: 90
