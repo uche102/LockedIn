@@ -1,0 +1,28 @@
+{
+  "tool": "LockedIn seal-demo (owner-run, transcribed from terminal output)",
+  "date": "2026-12-31",
+  "chainId": 1952,
+  "rpc": "https://testrpc.xlayer.tech/terigon",
+  "creator": "0xa61D8965e9f0E437f6dc30e602C218831233cFbD",
+  "registry": "0x30B1254aD176C8a934e490994aABBD717E3fDcf0",
+  "vault": "0x37BE20A35A1e0a24c1d37AbCaf3d2c6B9319b1b0",
+  "token": "0x375dd28c77c652FcE4b557F4BcA6eaB4E5971c2f",
+  "tokenDeployTx": "0x0e9076a7273820085c920c7911156f21fb4af6bcbda4bfc75210cbb4cde9ec13",
+  "amount": "1000000000000000000000",
+  "amountHuman": "1000 (mock token, 18 decimals)",
+  "unlockTs": "1801344255",
+  "unlockISO": "2027-01-30T21:24:15.000Z",
+  "pkHash": "0xb6ce98c740990e2e51c9d151428ece6fa64e3fc0aee3b6fbcd077f3c0c7d8529",
+  "digest": "0x750999d5be8508437e1e0da81a7899402306ed512398664722801949d9d92711",
+  "sealTx": "0xfcd3250909b7f688e95e9e2f9006fc0e6482186181f9e88b91f40360b2900fff",
+  "depositTx": "0xa9bc209e7942442c6981834d1dc4e38e7bb3e6e86eedeb6265368bdf8b9bb547",
+  "readBack": {
+    "latestSealExists": true,
+    "lockAmount": "1000000000000000000000",
+    "lockReleased": false,
+    "lockedBalance": "1000000000000000000000",
+    "vaultTokenBalance": "1000000000000000000000"
+  },
+  "verdict": "Sealed + locked (real ML-DSA-65 precompile verification on-chain, testnet)",
+  "note": "Owner ran scripts/seal-demo.mjs 31 Dec 2026 on an unrestricted machine, deploying a fresh MockERC20, sealing via the native precompile, and depositing into the vault. The script also wrote this evidence file locally on the owner machine (including a signature SHA-256 not shown in terminal output); values here transcribed from the terminal output. ML-DSA secret key/seed were in-memory only and zeroed; never recorded. Explorer: https://www.okx.com/web3/explorer/xlayer-test"
+}

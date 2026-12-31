@@ -33,10 +33,21 @@ Strategy: **deploy live and simple** — beat QShield (contracts undeployed as o
       `0x30B1254aD176C8a934e490994aABBD717E3fDcf0`, vault
       `0x37BE20A35A1e0a24c1d37AbCaf3d2c6B9319b1b0` — see
       `docs/evidence/deploy-chain1952-2026-12-31.json`.
-- [ ] Seal + lock a test ERC20 end-to-end on testnet — script ready
-      (`scripts/seal-demo.mjs`, dry-run verified); owner-run pending.
+- [x] **Seal + lock a test ERC20 end-to-end on testnet — DONE 31 Dec 2026**
+      (owner-run): mock token `0x375dd28c77c652FcE4b557F4BcA6eaB4E5971c2f`,
+      seal tx `0xfcd32509…`, deposit tx `0xa9bc209e…`, 1000 locked until
+      30 Jan 2027, real precompile verified on-chain.
+      Evidence: `docs/evidence/seal-demo-chain1952-2026-12-31.json`.
 
-### M2 — Mainnet deployment (chain 196) *(2–3 Jan)*
+### M2 — Mainnet deployment (chain 196) *(next, owner-run)*
+Runbook (each step with a **fresh throwaway deployer wallet**, key in terminal only):
+1. Generate deployer, fund its address from OKX **mainnet** account with a little OKB (~0.05–0.1).
+2. `PRIVATE_KEY=... RPC_URL=https://rpc.xlayer.tech EXPECTED_CHAIN_ID=196 ALLOW_MAINNET=1 node scripts/deploy.mjs`
+3. Verify both contracts on the X Layer explorer; record addresses/txs in `docs/evidence/`.
+4. Fill `mainnet.registry/vault` in `web/src/config.js`; rebuild frontend.
+5. `EXPECTED_CHAIN_ID=196 RPC_URL=https://rpc.xlayer.tech REGISTRY_ADDRESS=... VAULT_ADDRESS=... PRIVATE_KEY=... node scripts/seal-demo.mjs`
+   (seal a small REAL demo token lock on mainnet — the headline proof).
+- [ ] (runbook steps 1–5 above)
 - [ ] Fund deployer with OKB; deploy registry + vault to **mainnet**; verify sources
       on the explorer; record addresses + txs in `docs/evidence/deploy-mainnet-*.md`.
 - [ ] Create a real demo memecoin (test token first, then a Pump.fun-style launch

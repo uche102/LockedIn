@@ -193,6 +193,14 @@ function CheckTab({ net }) {
       <input id="check-token" className="input" placeholder="0x…" value={token} onChange={(e) => setToken(e.target.value)} spellCheck={false} />
       <label className="field-label" htmlFor="check-creator">Creator address <span className="optional">(optional — we’ll look it up if blank)</span></label>
       <input id="check-creator" className="input" placeholder="0x… (optional)" value={creator} onChange={(e) => setCreator(e.target.value)} spellCheck={false} />
+      {net.demoToken && (
+        <button
+          className="link-btn demo-chip"
+          onClick={() => { setToken(net.demoToken); setCreator(net.demoCreator); setError(''); }}
+        >
+          ▸ Try it: fill in the live testnet demo token
+        </button>
+      )}
       <button className="btn primary big" onClick={runCheck} disabled={busy}>
         {busy ? 'Checking the chain…' : 'Check this token'}
       </button>

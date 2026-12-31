@@ -15,6 +15,9 @@ export const NETWORKS = {
     explorer: 'https://www.okx.com/web3/explorer/xlayer-test',
     live: true,
     nativeSymbol: 'OKB',
+    // Live demo token sealed 31 Dec 2026 (docs/evidence/seal-demo-chain1952-2026-12-31.json)
+    demoToken: '0x375dd28c77c652FcE4b557F4BcA6eaB4E5971c2f',
+    demoCreator: '0xa61D8965e9f0E437f6dc30e602C218831233cFbD',
   },
   mainnet: {
     id: 'mainnet',
