@@ -1,16 +1,26 @@
 name: Verify ML-DSA precompile (live, read-only)
 
-# Manual dispatch: generates a throwaway ML-DSA-65 keypair and calls the
-# X Layer mainnet ML-DSA-65 precompile via eth_call (valid -> 1, tampered -> 0).
+# Generates a throwaway ML-DSA-65 keypair and calls the X Layer mainnet
+# ML-DSA-65 precompile via eth_call (valid -> 1, tampered -> 0).
 # No transaction, no funds, no secrets. Evidence JSON is uploaded as an artifact.
+# Triggers: manual dispatch (once on default branch) and same-repo PRs,
+# so the live check runs before the spec is merged.
 on:
   workflow_dispatch:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    paths-ignore:
+      - 'docs/evidence/**'
 
 permissions:
   contents: read
 
 jobs:
   verify-precompile:
+    # PR trigger is for same-repo branches only (no fork runs / no abuse surface).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
