@@ -29,7 +29,12 @@ Strategy: **deploy live and simple** — beat QShield (contracts undeployed as o
 - [x] Deploy script ready (`scripts/deploy.mjs`, testnet default, mainnet gated),
       dry-run verified. **Owner-run pending:** needs a funded testnet wallet —
       run `PRIVATE_KEY=... RPC_URL=https://testrpc.xlayer.tech/terigon node scripts/deploy.mjs`.
-- [ ] Deploy to X Layer **testnet**; seal + lock a test ERC20 end-to-end.
+- [x] **Deployed to X Layer testnet 31 Dec 2026** (owner-run): registry
+      `0x30B1254aD176C8a934e490994aABBD717E3fDcf0`, vault
+      `0x37BE20A35A1e0a24c1d37AbCaf3d2c6B9319b1b0` — see
+      `docs/evidence/deploy-chain1952-2026-12-31.json`.
+- [ ] Seal + lock a test ERC20 end-to-end on testnet — script ready
+      (`scripts/seal-demo.mjs`, dry-run verified); owner-run pending.
 
 ### M2 — Mainnet deployment (chain 196) *(2–3 Jan)*
 - [ ] Fund deployer with OKB; deploy registry + vault to **mainnet**; verify sources

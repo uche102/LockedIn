@@ -1,0 +1,23 @@
+{
+  "tool": "LockedIn deploy (owner-run, transcribed from terminal output)",
+  "date": "2026-12-31",
+  "chainId": 1952,
+  "rpc": "https://testrpc.xlayer.tech/terigon",
+  "deployer": "0xa61D8965e9f0E437f6dc30e602C218831233cFbD",
+  "balanceAtDeploy": "0.05 OKB",
+  "precompileSanity": "eth_call(empty input) -> 0x0000000000000000000000000000000000000000000000000000000000000000 (word returned, precompile active)",
+  "contracts": {
+    "PQCreatorRegistry": {
+      "address": "0x30B1254aD176C8a934e490994aABBD717E3fDcf0",
+      "deployTx": "0x3376b2f3168d90f923577fb29d659e8089b22b14b0a7682fd5891131775df164"
+    },
+    "LaunchLockVault": {
+      "address": "0x37BE20A35A1e0a24c1d37AbCaf3d2c6B9319b1b0",
+      "deployTx": "0x4f9fdcea7180cb8e83dc563fc2697a36e93187c51bdb283a511ee68506a7012c"
+    },
+    "setVaultTx": "0x548ebb3f48a6e224b5b8a1bbd4da7701df795b74c8ad8d231b86465da3fbe2e6"
+  },
+  "bytecodeBytes": { "registry": 3461, "vault": 2405 },
+  "explorer": "https://www.okx.com/web3/explorer/xlayer-test",
+  "note": "Owner ran scripts/deploy.mjs on an unrestricted machine, 31 Dec 2026. The script also wrote this evidence file locally on the owner machine; values transcribed here from the terminal output. Unaudited hackathon code; TESTNET deployment only (mainnet M2 pending). The deployer wallet is a throwaway — do not reuse it for mainnet funds."
+}
