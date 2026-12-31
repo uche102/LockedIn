@@ -1,0 +1,74 @@
+{
+  "tool": "LockedIn verify-precompile",
+  "startedAt": "2026-12-31T08:19:53.383Z",
+  "finishedAt": "2026-12-31T08:19:53.487Z",
+  "precompile": "0x786c617965720000000000000000000000000100",
+  "runtime": {
+    "node": "v22.22.3",
+    "noblePostQuantum": "0.7.1",
+    "nobleHashes": "2.4.0"
+  },
+  "local": {
+    "pkConsistent": true,
+    "sizes": {
+      "seed": 32,
+      "secretKey": 4032,
+      "publicKey": 1952,
+      "signature": 3309,
+      "message": 32
+    },
+    "expectedSizes": {
+      "seed": 32,
+      "secretKey": 4032,
+      "publicKey": 1952,
+      "signature": 3309
+    },
+    "messageHex": "0xb002c1500303e71c41e0c5d86f34ec7e536d34e9f58bc050b58dbd6670d00771",
+    "publicKeySha256": "db88177c7d62f661360f21389bc0c9d5d22e8439342450203df5565bbb653903",
+    "signatureSha256": "cd70ff359cf67c8589df564826251e3814ffd644b85e7874fc5861ac897117df",
+    "tamperedSignatureSha256": "a3938e08a56c8366ac2579f8a10e50eeb6bd927e5a8febf80318e6a06c864c26",
+    "calldata": {
+      "validBytes": 5293,
+      "tamperedBytes": 5293,
+      "validSha256": "e3d35e8f6a8aa354cd2e03f50bdcea20a470a4de3e357f489c72acf14062a2c4",
+      "tamperedSha256": "c51b762e35f692101d757cff6ff16c3fbbeec71033ada4377ffb28e028fc02ff",
+      "layout": "pk(1952) || sig(3309) || msg(32)",
+      "gasFormula": 9006
+    },
+    "verifyValid": true,
+    "verifyTamperedSignature": false,
+    "verifyTamperedMessage": false,
+    "durationMs": 55,
+    "pass": true
+  },
+  "live": {
+    "verdict": "UNREACHABLE (all endpoints failed — check egress/network)",
+    "offline": false,
+    "networks": [
+      {
+        "name": "X Layer mainnet",
+        "rpc": "https://rpc.xlayer.tech",
+        "expectedChainId": 196,
+        "error": "TypeError: fetch failed: causeCode=ECONNRESET: cause=Client network socket disconnected before secure TLS connection was established",
+        "verdict": "UNREACHABLE"
+      },
+      {
+        "name": "X Layer mainnet (alt RPC)",
+        "rpc": "https://xlayerrpc.okx.com",
+        "expectedChainId": 196,
+        "error": "TypeError: fetch failed: causeCode=ECONNRESET: cause=Client network socket disconnected before secure TLS connection was established",
+        "verdict": "UNREACHABLE"
+      },
+      {
+        "name": "X Layer testnet (reference)",
+        "rpc": "https://testrpc.xlayer.tech/terigon",
+        "expectedChainId": 1952,
+        "error": "TypeError: fetch failed: causeCode=ECONNRESET: cause=Client network socket disconnected before secure TLS connection was established",
+        "verdict": "UNREACHABLE"
+      }
+    ]
+  },
+  "exitCode": 2,
+  "readOnly": true,
+  "note": "eth_call only; no transaction sent. Throwaway keypair generated in memory and zeroed; only hashes/sizes recorded. Re-running generates a fresh keypair/signature, so hashes differ per run."
+}
