@@ -7,12 +7,17 @@ Strategy: **deploy live and simple** — beat QShield (contracts undeployed as o
 ## Milestones
 
 ### M0 — Spec + precompile proof *(today, 31 Dec 2026)*
-- [x] README + PRODUCT/TECH/PLAN spec pushed to `uche102/LockedIn`.
-- [x] `scripts/verify-precompile.mjs`: throwaway ML-DSA-65 keypair, sign, live
-      read-only `eth_call` to mainnet precompile `0x786c…0100` — valid → `1`, tampered → `0`.
-- [x] Output saved under `docs/evidence/` (see date note in the evidence file).
-- Exit criteria: a stranger can clone, `npm ci && npm run verify:precompile`, and
-  see mainnet return `1` / `0` themselves.
+- [x] README + PRODUCT/TECH/PLAN spec pushed to `uche102/LockedIn` (PR #1).
+- [x] `scripts/verify-precompile.mjs`: throwaway ML-DSA-65 keypair, sign, local
+      verify valid/tampered — **PASS** locally; live `eth_call` phase included.
+- [x] Output saved under `docs/evidence/` — see the 31 Dec evidence file for the
+      full honest status (sandbox egress blocks RPC hosts; GitHub Actions account
+      is billing-locked, run 52930377735 never started).
+- [ ] **Live mainnet `1`/`0` from LockedIn's own run** — pending one-command run
+      on an unrestricted network: `npm ci && npm run verify:precompile`
+      (expected `1`/`0`; independently proved 30 Dec by pq-attest + QShield).
+- Exit criteria: evidence file contains a timestamped unrestricted run with block
+  number showing mainnet valid → `1`, tampered → `0`.
 
 ### M1 — Contracts on testnet (chain 1952) *(1 Jan)*
 - [ ] `PQCreatorRegistry.sol` (key registration + seal verification via precompile).

@@ -73,7 +73,7 @@ Endpoints can be overridden with `XLAYER_RPC_URL`.
 ## Status
 
 - [x] Spec: README + `docs/PRODUCT.md` / `TECH.md` / `PLAN.md`
-- [x] Live-readonly precompile verification script (+ dated evidence output)
+- [x] Read-only ML-DSA precompile check script + dated evidence (local PASS; live run pending unrestricted network — see [evidence](docs/evidence/precompile-check-2026-12-31.md))
 - [ ] Contracts (`PQCreatorRegistry`, `LaunchLockVault`) — testnet, then mainnet
 - [ ] Frontend: trader 5-second check + creator 3-tap Seal & Lock
 
