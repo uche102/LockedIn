@@ -12,6 +12,14 @@ pragma solidity ^0.8.28;
 ///   digest = keccak256(abi.encode(SEAL_TYPEHASH, block.chainid, address(this),
 ///                                  vault, creator, token, amount, unlockTs, pkHash))
 ///   precompile input = pk(1952) || sig(3309) || digest(32)  ->  word 1 = valid
+///
+/// Security notes (31 Dec 2026 review):
+/// - setVault is deployer-only + one-time (prevents vault-wiring frontrunning).
+/// - Standalone registerKey requires a PQ possession proof over a registration
+///   digest (prevents registering/squatting other creators' keys).
+/// - seal() registration is atomic inside the verified seal tx (no separate
+///   possession surface) and fails closed if the precompile is inactive
+///   (empty/short output is treated as invalid).
 contract PQCreatorRegistry {
     /// @notice X Layer ML-DSA-65 verifier precompile (mainnet + testnet).
     address public constant ML_DSA_PRECOMPILE = 0x786C617965720000000000000000000000000100;
@@ -24,8 +32,11 @@ contract PQCreatorRegistry {
     ///         Forward generously; unused gas is refunded.
     uint256 public constant PQ_GAS = 2_000_000;
     bytes32 public constant SEAL_TYPEHASH = keccak256("LockedInSealV1");
+    bytes32 public constant REGISTER_TYPEHASH = keccak256("LockedInRegisterV1");
 
-    /// @notice The LaunchLockVault this registry seals for. Set exactly once.
+    /// @notice Deployer; the only account that may call setVault (once).
+    address public immutable deployer;
+    /// @notice The LaunchLockVault this registry seals for. Set exactly once by deployer.
     address public vault;
 
     struct Seal {
@@ -45,6 +56,7 @@ contract PQCreatorRegistry {
     mapping(address => mapping(address => uint256)) public latestSealIdPlusOne;
 
     error ZeroAddress();
+    error NotDeployer(address caller);
     error VaultAlreadySet();
     error VaultNotSet();
     error InvalidPublicKeyLength(uint256 got);
@@ -53,6 +65,7 @@ contract PQCreatorRegistry {
     error ZeroAmount();
     error UnlockInPast(uint256 unlockTs);
     error KeyMismatch(address creator);
+    error RegistrationVerificationFailed();
     error SealVerificationFailed();
 
     event VaultSet(address indexed vault);
@@ -67,9 +80,15 @@ contract PQCreatorRegistry {
         bytes publicKey
     );
 
+    constructor() {
+        deployer = msg.sender;
+    }
+
     /// @notice One-time wiring of the vault address (deploy order: registry,
     ///         then vault wired back to the registry, then setVault here).
+    ///         Deployer-only so nobody can frontrun the wiring with a fake vault.
     function setVault(address vault_) external {
+        if (msg.sender != deployer) revert NotDeployer(msg.sender);
         if (vault == address(0)) {
             if (vault_ == address(0)) revert ZeroAddress();
             vault = vault_;
@@ -79,28 +98,38 @@ contract PQCreatorRegistry {
         }
     }
 
+    /// @notice The exact 32-byte digest signed for standalone key registration:
+    ///         keccak256(abi.encode(REGISTER_TYPEHASH, chainid, this, creator, pkHash)).
+    ///         Proving possession prevents registering/squatting others' keys.
+    function registrationDigest(address creator, bytes32 pkHash) public view returns (bytes32) {
+        return keccak256(abi.encode(REGISTER_TYPEHASH, block.chainid, address(this), creator, pkHash));
+    }
+
     /// @notice Register (or re-confirm) the caller's ML-DSA-65 public key.
+    ///         Requires a PQ possession proof signature over registrationDigest
+    ///         (skipped only if this exact key is already registered).
     ///         Stores only its hash; the full key is emitted for public re-verification.
-    function registerKey(bytes calldata publicKey) external returns (bytes32 pkHash) {
+    function registerKey(bytes calldata publicKey, bytes calldata signature) external returns (bytes32 pkHash) {
         if (publicKey.length != PK_LEN) revert InvalidPublicKeyLength(publicKey.length);
+        if (signature.length != SIG_LEN) revert InvalidSignatureLength(signature.length);
         pkHash = keccak256(publicKey);
         bytes32 existing = keyHashOf[msg.sender];
-        if (existing == bytes32(0)) {
-            keyHashOf[msg.sender] = pkHash;
-            keyRegisteredAt[msg.sender] = block.timestamp;
-            emit KeyRegistered(msg.sender, pkHash, block.timestamp, publicKey);
-        } else if (existing != pkHash) {
-            revert KeyMismatch(msg.sender);
+        if (existing == pkHash) return pkHash; // idempotent re-confirmation
+        if (existing != bytes32(0)) revert KeyMismatch(msg.sender);
+        if (!_verifyPQ(publicKey, signature, registrationDigest(msg.sender, pkHash))) {
+            revert RegistrationVerificationFailed();
         }
+        keyHashOf[msg.sender] = pkHash;
+        keyRegisteredAt[msg.sender] = block.timestamp;
+        emit KeyRegistered(msg.sender, pkHash, block.timestamp, publicKey);
         return pkHash;
     }
 
     /// @notice Verify a creator's PQ seal and record it.
-    ///         Registers the key atomically on first seal (fewer creator taps).
-    ///         Anyone may relay this tx: validity comes from the ML-DSA-65
-    ///         signature over the domain-separated digest, not msg.sender —
-    ///         note msg.sender IS bound into the digest as the creator, so a
-    ///         seal can only be recorded for its signer-creator.
+    ///         Registers the key atomically on first seal (fewer creator taps);
+    ///         the seal signature itself is the possession proof.
+    ///         msg.sender is bound into the digest as the creator, so a seal can
+    ///         only ever be recorded for its signer-creator (no relay forgery).
     function seal(
         bytes calldata publicKey,
         bytes calldata signature,
@@ -171,20 +200,22 @@ contract PQCreatorRegistry {
         return seals.length;
     }
 
-    /// @notice Latest seal for (creator, token). Used by LaunchLockVault.
+    /// @notice Latest seal for (creator, token), including its sealId so the
+    ///         vault can ensure each seal is consumed by at most one deposit.
     function latestSeal(address creator, address token)
         external
         view
-        returns (uint256 amount, uint256 unlockTs, uint256 timestamp, bytes32 pkHash, bool exists)
+        returns (uint256 sealId, uint256 amount, uint256 unlockTs, uint256 timestamp, bytes32 pkHash, bool exists)
     {
         uint256 idPlusOne = latestSealIdPlusOne[creator][token];
-        if (idPlusOne == 0) return (0, 0, 0, bytes32(0), false);
+        if (idPlusOne == 0) return (0, 0, 0, 0, bytes32(0), false);
         Seal storage s = seals[idPlusOne - 1];
-        return (s.amount, s.unlockTs, s.timestamp, s.pkHash, true);
+        return (idPlusOne - 1, s.amount, s.unlockTs, s.timestamp, s.pkHash, true);
     }
 
     /// @notice Read-only PQ verification via the native precompile.
     ///         Input layout: pk(1952) || sig(3309) || msg. Output: word 1/0.
+    ///         Fails closed on any malformed/short output (incl. inactive precompile).
     function _verifyPQ(bytes calldata publicKey, bytes calldata signature, bytes32 digest)
         internal
         view

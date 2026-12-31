@@ -23,6 +23,8 @@ const iface = (name) => new ethers.Interface(contracts[name].abi);
 const REG = iface('PQCreatorRegistry');
 const VAULT = iface('LaunchLockVault');
 const TOKEN = iface('MockERC20');
+const FEETOKEN = iface('MockFeeToken');
+const NORETT = iface('MockNoReturnToken');
 
 let passed = 0;
 function ok(cond, label) {
@@ -102,6 +104,8 @@ async function makeEnv({ chainId = 1, setVault = true } = {}) {
   }
   env.tokenAddr = await deployTo(env, 'MockERC20', []);
   env.token2Addr = await deployTo(env, 'MockERC20', []);
+  env.feeTokenAddr = await deployTo(env, 'MockFeeToken', []);
+  env.noReturnTokenAddr = await deployTo(env, 'MockNoReturnToken', []);
   return env;
 }
 
@@ -200,14 +204,25 @@ ok(preCodeLen > 0, `mock precompile etched at ${PRECOMPILE} (${preCodeLen} bytes
 const digest1 = sealDigestFor(env, creator.address, env.tokenAddr, AMT1, UNLOCK1, pkHash1);
 const sig1 = fakeSign(PK1, digest1);
 
-// registerKey behaviour
+// registerKey behaviour (possession proof required)
 {
-  const res = await send(env, other, env.registryAddr, REG.encodeFunctionData('registerKey', [pkHex]));
-  assert.ok(!res.execResult.exceptionError, 'registerKey succeeds');
+  const regDigestOf = async (who, hash) =>
+    '0x' + bytesToHex(await view(env, env.registryAddr, REG.encodeFunctionData('registrationDigest', [who, hash]), creator.address)).slice(2);
+  const regSigOther = fakeSign(PK1, await regDigestOf(other.address, pkHash1));
+  const res = await send(env, other, env.registryAddr, REG.encodeFunctionData('registerKey', [pkHex, regSigOther]));
+  assert.ok(!res.execResult.exceptionError, 'registerKey with possession proof succeeds');
   const stored = '0x' + bytesToHex(await view(env, env.registryAddr, REG.encodeFunctionData('keyHashOf', [other.address]), creator.address)).slice(2);
   ok(stored === pkHash1, 'registerKey stores keccak256(pk)');
-  await expectRevert(env, other, env.registryAddr, REG.encodeFunctionData('registerKey', [pk2Hex]), REG, 'KeyMismatch', 'registerKey with different pk after registration');
-  await expectRevert(env, creator, env.registryAddr, REG.encodeFunctionData('registerKey', ['0x1234']), REG, 'InvalidPublicKeyLength', 'registerKey with short pk');
+  // idempotent re-confirmation of the same key needs no valid signature
+  const resIdem = await send(env, other, env.registryAddr, REG.encodeFunctionData('registerKey', [pkHex, '0x' + '00'.repeat(3309)]));
+  assert.ok(!resIdem.execResult.exceptionError, 'registerKey same pk again is idempotent');
+  ok(true, 'idempotent re-registration accepted');
+  const regSigOther2 = fakeSign(PK2, await regDigestOf(other.address, ethers.keccak256(pk2Hex)));
+  await expectRevert(env, other, env.registryAddr, REG.encodeFunctionData('registerKey', [pk2Hex, regSigOther2]), REG, 'KeyMismatch', 'registerKey with different pk after registration');
+  await expectRevert(env, creator, env.registryAddr, REG.encodeFunctionData('registerKey', ['0x1234', '0x' + '00'.repeat(3309)]), REG, 'InvalidPublicKeyLength', 'registerKey with short pk');
+  // stranger (unregistered) with tampered possession proof -> rejected (no squatting)
+  const badRegSig = tamperSig(fakeSign(PK1, await regDigestOf(stranger.address, pkHash1)));
+  await expectRevert(env, stranger, env.registryAddr, REG.encodeFunctionData('registerKey', [pkHex, badRegSig]), REG, 'RegistrationVerificationFailed', 'registerKey with tampered possession proof');
 }
 
 // Seal tamper/binding rejections (creator, before any successful seal)
@@ -240,7 +255,7 @@ await expectRevert(env, creator, env.registryAddr, REG.encodeFunctionData('seal'
   const latest = decode(REG, 'latestSeal', await view(env, env.registryAddr, REG.encodeFunctionData('latestSeal', [creator.address, env.tokenAddr]), creator.address));
   // latestSeal returns tuple; decodeFunctionResult spreads outputs
   const arr = REG.decodeFunctionResult('latestSeal', await view(env, env.registryAddr, REG.encodeFunctionData('latestSeal', [creator.address, env.tokenAddr]), creator.address));
-  ok(arr[0] === AMT1 && arr[1] === UNLOCK1 && arr[4] === true, 'latestSeal returns sealed amount/unlock/exists');
+  ok(arr[1] === AMT1 && arr[2] === UNLOCK1 && arr[5] === true, 'latestSeal returns sealed amount/unlock/exists');
   void latest;
 }
 // KeyMismatch on seal: creator now bound to PK1; sealing with PK2 (valid sig for PK2) must revert
@@ -268,6 +283,30 @@ await expectRevert(env, creator, env.registryAddr, REG.encodeFunctionData('seal'
   await send(env, creator, env.token2Addr, TOKEN.encodeFunctionData('approve', [env.vaultAddr, 5000n]));
   await expectRevert(env, creator, env.vaultAddr, VAULT.encodeFunctionData('deposit', [env.token2Addr, A2 - 1n, UNLOCK1]), VAULT, 'AmountMismatch', 'deposit amount != sealed amount');
   await expectRevert(env, creator, env.vaultAddr, VAULT.encodeFunctionData('deposit', [env.token2Addr, A2, UNLOCK1 + DAY]), VAULT, 'UnlockMismatch', 'deposit unlock != sealed unlock');
+}
+
+// Fee-on-transfer token: sealed 1000 but vault would receive 900 -> rejected, no phantom credit
+{
+  const d = sealDigestFor(env, creator.address, env.feeTokenAddr, AMT1, UNLOCK1, pkHash1);
+  const sSig = fakeSign(PK1, d);
+  const sres = await send(env, creator, env.registryAddr, REG.encodeFunctionData('seal', [pkHex, sSig, env.feeTokenAddr, AMT1, UNLOCK1]));
+  assert.ok(!sres.execResult.exceptionError, 'seal for fee token succeeds');
+  await send(env, creator, env.feeTokenAddr, FEETOKEN.encodeFunctionData('mint', [creator.address, 5000n]));
+  await send(env, creator, env.feeTokenAddr, FEETOKEN.encodeFunctionData('approve', [env.vaultAddr, 5000n]));
+  await expectRevert(env, creator, env.vaultAddr, VAULT.encodeFunctionData('deposit', [env.feeTokenAddr, AMT1, UNLOCK1]), VAULT, 'InsufficientReceived', 'fee-on-transfer deposit rejected (strict received==sealed)');
+}
+
+// No-return (USDT-style) token: full lock cycle must work via safe-transfer helpers
+const NORET_AMT = 700n;
+{
+  const d = sealDigestFor(env, creator.address, env.noReturnTokenAddr, NORET_AMT, UNLOCK1, pkHash1);
+  const sSig = fakeSign(PK1, d);
+  await send(env, creator, env.registryAddr, REG.encodeFunctionData('seal', [pkHex, sSig, env.noReturnTokenAddr, NORET_AMT, UNLOCK1]));
+  await send(env, creator, env.noReturnTokenAddr, NORETT.encodeFunctionData('mint', [creator.address, NORET_AMT]));
+  await send(env, creator, env.noReturnTokenAddr, NORETT.encodeFunctionData('approve', [env.vaultAddr, NORET_AMT]));
+  const dres = await send(env, creator, env.vaultAddr, VAULT.encodeFunctionData('deposit', [env.noReturnTokenAddr, NORET_AMT, UNLOCK1]));
+  assert.ok(!dres.execResult.exceptionError, 'no-return token deposit succeeds');
+  ok(true, 'USDT-style (no bool return) token deposit accepted');
 }
 
 // Happy deposit on token1
@@ -299,6 +338,20 @@ await expectRevert(env, stranger, env.vaultAddr, VAULT.encodeFunctionData('relea
   await expectRevert(env, stranger, env.vaultAddr, VAULT.encodeFunctionData('release', [env.tokenAddr, stranger.address]), VAULT, 'NoLock', 'release with no lock exists');
 }
 
+// Same seal cannot fund a second deposit after release (consumed sealId)
+await expectRevert(env, creator, env.vaultAddr, VAULT.encodeFunctionData('deposit', [env.tokenAddr, AMT1, UNLOCK1]), VAULT, 'SealAlreadyUsed', 're-deposit reusing the consumed seal');
+
+// Stale seal: token2 was sealed @UNLOCK1 (2000) but never deposited; now past unlock -> vault rejects
+await expectRevert(env, creator, env.vaultAddr, VAULT.encodeFunctionData('deposit', [env.token2Addr, 2000n, UNLOCK1]), VAULT, 'UnlockInPast', 'deposit under a stale (matured) seal');
+
+// No-return token release after unlock returns funds despite void transfer()
+{
+  const res = await send(env, stranger, env.vaultAddr, VAULT.encodeFunctionData('release', [env.noReturnTokenAddr, creator.address]));
+  assert.ok(!res.execResult.exceptionError, 'no-return token release succeeds');
+  const bal = decode(NORETT, 'balanceOf', await view(env, env.noReturnTokenAddr, NORETT.encodeFunctionData('balanceOf', [creator.address]), creator.address));
+  ok(bal === NORET_AMT, 'no-return token funds returned on release');
+}
+
 // Re-lock after release with a fresh seal
 {
   const A3 = 500n;
@@ -317,6 +370,7 @@ await expectRevert(env, creator, env.registryAddr, REG.encodeFunctionData('setVa
 // Seal before vault is wired -> VaultNotSet (fresh env, identical factory minus setVault)
 {
   const envC = await makeEnv({ chainId: 1, setVault: false });
+  await expectRevert(envC, envC.stranger, envC.registryAddr, REG.encodeFunctionData('setVault', [envC.vaultAddr]), REG, 'NotDeployer', 'setVault by non-deployer (frontrun guard)');
   const d = sealDigestFor(envC, envC.creator.address, envC.tokenAddr, AMT1, envC.ts + DAY, pkHash1);
   const s = fakeSign(PK1, d);
   await expectRevert(envC, envC.creator, envC.registryAddr, REG.encodeFunctionData('seal', [pkHex, s, envC.tokenAddr, AMT1, envC.ts + DAY]), REG, 'VaultNotSet', 'seal before setVault');

@@ -4,7 +4,7 @@ Two contracts for X Layer (mainnet 196 / testnet 1952). **Unaudited hackathon co
 
 | Contract | Purpose |
 |---|---|
-| `PQCreatorRegistry.sol` | Registers creator ML-DSA-65 keys (hash stored, full pk in event); verifies seals via the native precompile `0x786c…0100` (staticcall, `pk‖sig‖digest`); domain-separated digest binds chain/registry/vault/creator/token/amount/unlock/pkHash |
+| `PQCreatorRegistry.sol` | Registers creator ML-DSA-65 keys (hash stored, full pk in event; possession proof required); verifies seals via the native precompile `0x786c…0100` (staticcall, `pk‖sig‖digest`); domain-separated digest binds chain/registry/vault/creator/token/amount/unlock/pkHash |
 | `LaunchLockVault.sol` | Per-(creator,token) ERC20 timelock. Deposit only against a matching registry seal; release permissionless after `unlockTs` (funds always to creator); no admin withdraw |
 
 Toolchain is deliberately **Node-only** (solc-js 0.8.28 + `@ethereumjs/vm` — no
@@ -17,11 +17,19 @@ npm ci
 npm run test:contracts
 ```
 
-38 checks: valid seal accepted; tampered sig / replayed amount / wrong token /
+46 checks: valid seal accepted; tampered sig / replayed amount / wrong token /
 wrong unlock rejected; key mismatch; param validation; deposit amount/unlock
 mismatch; double-deposit; early release; release-after-unlock (by anyone);
 re-lock after release; `setVault` one-time; seal before wiring; and cross-chain
 replay (chain-1 signature rejected on chain 1952, accepted on its own chain).
+
+Security review safeguards (31 Dec 2026, all covered by tests above):
+- `setVault` is **deployer-only** (no wiring frontrun with a fake vault)
+- `registerKey` requires a PQ **possession proof** (no key squatting)
+- Each seal is **consumed by at most one deposit** (`SealAlreadyUsed`)
+- Deposit under a **stale/matured seal** is rejected (`UnlockInPast`)
+- **Fee-on-transfer** deposits rejected (vault must receive exactly the sealed amount)
+- USDT-style **no-return-value** tokens supported via safe-transfer helpers
 
 The precompile is **mocked** in tests (etched at the real address, toy
 SHA-256 signature scheme mirroring the real layout/output). Real ML-DSA-65

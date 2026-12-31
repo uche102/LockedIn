@@ -22,7 +22,7 @@ Strategy: **deploy live and simple** — beat QShield (contracts undeployed as o
 ### M1 — Contracts on testnet (chain 1952) *(31 Dec 2026 – 1 Jan)*
 - [x] `PQCreatorRegistry.sol` (key registration + seal verification via precompile).
 - [x] `LaunchLockVault.sol` (per-token timelock, no admin withdraw).
-- [x] Tests with a mock/etched precompile — **38/38 pass** (`npm run test:contracts`):
+- [x] Tests with a mock/etched precompile — **46/46 pass** (`npm run test:contracts`):
       valid seal accepted, tampered sig rejected, replay across amounts/tokens/
       unlocks/chains rejected, deposit mismatches, release-before-unlock reverts,
       release-after-unlock + re-lock work. Evidence: `docs/evidence/contract-tests-2026-12-31.md`.

@@ -16,8 +16,10 @@ PASS registry exposes precompile address constant
 PASS mock precompile etched at 0x786c617965720000000000000000000000000100 (346 bytes)
 PASS contract sealDigest matches JS abi.encode computation
 PASS registerKey stores keccak256(pk)
+PASS idempotent re-registration accepted
 PASS registerKey with different pk after registration -> reverted KeyMismatch
 PASS registerKey with short pk -> reverted InvalidPublicKeyLength
+PASS registerKey with tampered possession proof -> reverted RegistrationVerificationFailed
 PASS seal with tampered signature -> reverted SealVerificationFailed
 PASS seal replayed with different amount -> reverted SealVerificationFailed
 PASS seal replayed for different token -> reverted SealVerificationFailed
@@ -34,6 +36,8 @@ PASS seal with unregistered different pk -> reverted KeyMismatch
 PASS vault deposit without a seal -> reverted NoSeal
 PASS deposit amount != sealed amount -> reverted AmountMismatch
 PASS deposit unlock != sealed unlock -> reverted UnlockMismatch
+PASS fee-on-transfer deposit rejected (strict received==sealed) -> reverted InsufficientReceived
+PASS USDT-style (no bool return) token deposit accepted
 PASS lockOf shows active lock
 PASS lockedBalance(token) == sealed amount
 PASS vault actually holds the tokens
@@ -43,13 +47,17 @@ PASS released tokens returned to creator
 PASS lockedBalance back to 0 after release
 PASS second release of same lock -> reverted AlreadyReleased
 PASS release with no lock exists -> reverted NoLock
+PASS re-deposit reusing the consumed seal -> reverted SealAlreadyUsed
+PASS deposit under a stale (matured) seal -> reverted UnlockInPast
+PASS no-return token funds returned on release
 PASS re-lock path works end-to-end
 PASS second setVault call -> reverted VaultAlreadySet
+PASS setVault by non-deployer (frontrun guard) -> reverted NotDeployer
 PASS seal before setVault -> reverted VaultNotSet
 PASS chain-1952 env redeploys at identical addresses (deterministic CREATE)
 PASS chain-1 seal replayed on chain 1952 -> reverted SealVerificationFailed
 PASS chain-bound signature accepted on its own chain
 
-All 38 checks passed.
+All 46 checks passed.
 exit=0
 ```

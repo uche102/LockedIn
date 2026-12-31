@@ -53,4 +53,6 @@ export const ALL_SOURCES = [
   'contracts/LaunchLockVault.sol',
   'test/mocks/MockPrecompile.sol',
   'test/mocks/MockERC20.sol',
+  'test/mocks/MockFeeToken.sol',
+  'test/mocks/MockNoReturnToken.sol',
 ];
